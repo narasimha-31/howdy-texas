@@ -24,7 +24,7 @@
   <div class="views" role="group" aria-label="Color the map by">
     <button data-mode="source" aria-pressed="true">Power source</button><button data-mode="price" aria-pressed="false">Price</button><button data-mode="volts" aria-pressed="false">Line size</button>
   </div>
-  <div class="zoom"><button id="in" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button><button id="out" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button id="fit" aria-label="Show all of Texas"><svg viewBox="0 0 20 20"><path d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4"/></svg></button></div>
+  <div class="zoom"><button id="heat" aria-label="Show temperatures" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="M7.900 11.300V4.600a2.100 2.100 0 0 1 4.200 0v6.700a3.700 3.700 0 1 1-4.200 0zM10 8v6"/></svg></button><button id="in" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button><button id="out" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button id="fit" aria-label="Show all of Texas"><svg viewBox="0 0 20 20"><path d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4"/></svg></button></div>
   <div id="tip" role="status" hidden></div>
 </main>
 <aside id="panel" aria-label="Readings">
@@ -33,6 +33,7 @@
   <section><h2 id="fullhead">Full lines</h2><p id="fullnote"></p><ul id="full" class="lines"></ul></section>
   <section id="soon" hidden><h2>May fill up next</h2><p>ERCOT's own plan for the hours ahead. It can change every hour.</p><ul id="ahead" class="lines"></ul></section>
   <section id="costs"><h2>Price by area</h2><p id="pricenote"></p><ul id="prices"></ul><p id="spots" hidden></p></section>
+  <section id="warm" hidden><h2>Temperature</h2><p id="warmnote"></p><ul id="temps"></ul></section>
   <section><h2>Links to other grids</h2><ul id="ties"></ul></section>
   <section id="broken" hidden><h2>Power plants out of service</h2><p id="outnote"></p><ul id="outs"></ul></section>
 </aside>

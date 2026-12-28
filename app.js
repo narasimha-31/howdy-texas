@@ -12,6 +12,7 @@ const TIES = { E: "Eastern US, east link", N: "Eastern US, north link", L: "Mexi
 const AWAY_FROM = { "El Paso": "western US grid", Beaumont: "eastern US grid" };
 const LINK = { E: [[-94.95, 33.05], [-93.55, 33.2]], N: [[-99.18, 34.08], [-98.7, 34.95]], L: [[-99.51, 27.57], [-100.4, 27.35]], R: [[-98.37, 26.2], [-99.1, 25.75]] };
 const CITY = [["Houston", 29.76, -95.37, 0], ["Dallas", 32.78, -96.8, 0], ["San Antonio", 29.42, -98.49, 0], ["Austin", 30.27, -97.74, 0], ["El Paso", 31.76, -106.49, 0], ["Midland", 32, -102.08, 0], ["Lubbock", 33.58, -101.86, 0], ["Amarillo", 35.2, -101.83, 0], ["Corpus Christi", 27.8, -97.4, 0], ["Laredo", 27.51, -99.51, 0], ["Abilene", 32.45, -99.73, 1], ["Fort Worth", 32.75, -97.33, 2], ["Waco", 31.55, -97.15, 1], ["San Angelo", 31.46, -100.44, 1], ["Brownsville", 25.9, -97.5, 1], ["Wichita Falls", 33.91, -98.49, 1], ["Tyler", 32.35, -95.3, 1], ["Beaumont", 30.08, -94.13, 0], ["Longview", 32.5, -94.74, 1], ["Victoria", 28.8, -97, 2], ["Odessa", 31.85, -102.37, 2], ["Fort Stockton", 30.89, -102.88, 2], ["Del Rio", 29.36, -100.9, 2]];
+const NEAR = ["Houston", "Dallas", "San Antonio", "Austin", "Midland", "Lubbock", "Corpus Christi", "Laredo"];
 const ICON = {
   Wind: ["", "M10 9.500V18.500M10 9.500V2.500M10 9.500l6 3.500M10 9.500l-6 3.500"],
   Solar: ["", "M5.500 4.500h9l2.500 8.500H3zM10 4.500V13M4.200 8.800h11.600M10 13v4M7 17h6"],
@@ -44,7 +45,7 @@ const SEA = { am: tone("#0a131b", "#2a3453", "#8098ba", "#a6c9d6"), pm: tone("#0
 const shade = (set, s) => set[s.rising ? "am" : "pm"](s.up);
 const bright = c => d3.lab(c).l > 52;
 
-let base = 1, days = [], picked = null, W, H, view = d3.zoomIdentity, geo, net, data, mode = "source", live = true, at = 0, index = [], pulse, paths = {}, moving = [], tree, hot = null, playing = null, sky = "night", mapDark = true;
+let base = 1, days = [], picked = null, W, H, view = d3.zoomIdentity, geo, net, data, mode = "source", live = true, at = 0, index = [], pulse, paths = {}, moving = [], tree, hot = null, playing = null, heat = true, sky = "night", mapDark = true;
 const map = $("#map"), dots = $("#dots"), M = map.getContext("2d"), D = dots.getContext("2d"), tags = $("#tags"), T = tags.getContext("2d");
 const project = d3.geoMercator().rotate([99.3, 0]).center([0, 31.2]).scale(3600).translate([0, 0]);
 const mid = [31, -99.3];
@@ -178,12 +179,13 @@ function draw() {
   CITY.forEach(([n, la, lo, z]) => {
     if (k < [0, 1.1, 2][z]) return;
     const p = on(project([lo, la])), y = p[1] + 13; if (!seen(p) || p[0] < 0 || p[0] > W) return;
-    T.font = `${z ? 500 : 650} ${W < 700 ? 12 : 13.5}px Overpass`; const w = T.measureText(n).width; p[0] = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, p[0]));
+    const deg = heat ? data.temp?.at[n] : null, name = deg == null ? n : `${n} ${deg}°`;
+    T.font = `${z ? 500 : 650} ${W < 700 ? 12 : 13.5}px Overpass`; const w = T.measureText(name).width; p[0] = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, p[0]));
     if (names.some(q => Math.abs(q[0] - p[0]) < (q[2] + w) / 2 + 2 && Math.abs(q[1] - y) < 18)) return;
     names.push([p[0], y, w]);
     const land = shade(LAND, sun(data.time, la, lo));
-    T.strokeStyle = land; T.lineWidth = 3.5; T.strokeText(n, p[0], y); T.fillStyle = bright(land) ? "#13232b" : "#f0f4f5"; T.fillText(n, p[0], y);
-    const s = AWAY_FROM[n]; if (!s || W < 700) return; T.font = `500 ${W < 700 ? 11 : 12.5}px Overpass`; const x = Math.max(T.measureText(s).width / 2 + (n === "Beaumont" ? p[0] - w / 2 : 4), Math.min(W - T.measureText(s).width / 2 - 4, p[0]));
+    T.strokeStyle = land; T.lineWidth = 3.5; T.strokeText(name, p[0], y); T.fillStyle = bright(land) ? "#13232b" : "#f0f4f5"; T.fillText(name, p[0], y);
+    const s = AWAY_FROM[n]; if (!s || W < 700) return; T.font = `500 ${W < 700 ? 11 : 12.5}px Overpass`; const x = Math.max(T.measureText(s).width / 2 + (n === "Beaumont" ? p[0] - w / 2 + 14 : 4), Math.min(W - T.measureText(s).width / 2 - 4, p[0]));
     T.strokeText(s, x, y + 16); T.globalAlpha = .8; T.fillText(s, x, y + 16); T.globalAlpha = 1;
   });
 }
@@ -315,6 +317,11 @@ function text() {
   $("#pricenote").textContent = P.length ? "What power sells for before it reaches homes, in dollars per MWh. $20 per MWh is 2 cents per kWh." : "Prices for this time are not saved.";
   const E = data.ends || []; $("#spots").textContent = E.length ? `Lowest: ${usd(E[0][0])} at ${E[0][1]}. ${E[0][0] <= 1 ? `More power is made there than the lines can carry away, so extra power is worth ${E[0][0] < 0 ? "less than nothing and plants pay to keep running" : "almost nothing"}. ` : ""}Highest: ${usd(E[1][0])} at ${E[1][1]}. Prices differ like this when full lines keep cheaper power out.` : ""; $("#spots").hidden = !E.length;
   $("#prices").innerHTML = P.map(([n, v]) => `<li><span>${n}</span><span class="bar"><i style="width:${Math.max(2, Math.abs(v) / big * 100)}%"></i></span><span>${usd(v)}</span></li>`).join("");
+  const C = data.temp; $("#warm").hidden = !C;
+  if (C) {
+    $("#warmnote").textContent = `Airport readings from the National Weather Service, ${clock(C.time)}. New ones come about once an hour. Very hot or cold weather pushes power use up.`;
+    $("#temps").innerHTML = NEAR.filter(n => C.at[n] != null).sort((a, b) => C.at[b] - C.at[a]).map(n => `<li><span>${n}</span><span>${C.at[n]}°F</span></li>`).join("");
+  }
   $("#ties").innerHTML = data.ties.E == null ? "<li><span>Not saved for this time</span></li>" : Object.entries(TIES).map(([k, n]) => { const v = data.ties[k] || 0; return `<li><span>${n}</span><span>${Math.abs(v) < 2 ? "Idle" : comma(Math.abs(v)) + " MW " + (v > 0 ? "coming in" : "going out")}</span></li>`; }).join("");
   $("#clock").textContent = live ? "Live, " + clock(pulse ? Math.max(pulse.time, data.time) : data.time) : clock(data.time);
   $("#now").classList.toggle("live", live && Date.now() / 1000 - data.time < 1200);
@@ -440,6 +447,7 @@ async function start() {
 document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { mode = b.dataset.mode; document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", x === b)); if (!data) return; document.documentElement.dataset.view = mode; legend(); group(); text(); draw(); });
 const step = n => d3.select(map).transition().duration(250).call(zoom.scaleBy, n);
 $("#in").onclick = () => step(1.7); $("#out").onclick = () => step(1 / 1.7); $("#fit").onclick = () => { hot = null; home(600); };
+$("#heat").onclick = e => { heat = !heat; e.currentTarget.setAttribute("aria-pressed", heat); draw(); };
 $("#scrub").oninput = e => { stop(); const i = +e.target.value; i >= index.length - 1 && !picked ? back() : jump(i); };
 $("#day").onchange = e => { const d = e.target.value; if (d > "2000") pick(d); };
 $("#prev").onclick = () => beside(-1); $("#next").onclick = () => beside(1);
