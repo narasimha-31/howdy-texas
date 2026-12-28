@@ -10,6 +10,7 @@ const VOLT = { 345: ["#8fd0ff", "#1457a0"], 138: ["#e8c27a", "#8a5b0a"], 115: ["
 const HUBS = { lzHouston: "Houston", lzNorth: "North and Dallas", lzSouth: "South", lzWest: "West", lzAen: "Austin", lzCps: "San Antonio", hbPan: "Panhandle" };
 const TIES = { E: "Eastern US, east link", N: "Eastern US, north link", L: "Mexico, at Laredo", R: "Mexico, near McAllen" };
 const AWAY_FROM = { "El Paso": "western US grid", Beaumont: "eastern US grid" };
+const EDGE = [[-103.04, 36.5, 0, 0], [-100, 36.5, 0, 0], [-103.04, 32, 0, 0], [-106.62, 31.9, 0, 0], [-104.5, 29.6, 0, 0], [-103.1, 29, 0, 0], [-101.4, 29.75, 0, 0], [-97.2, 25.9, 0, 0], [-93.55, 31.2, 0, 0], [-106.49, 31.76, -56, 30], [-94.1, 30.08, 100, 20], [-93.55, 33.2, 45, 14], [-98.7, 34.95, 40, -20], [-99.1, 25.75, 0, 24], [-100.4, 27.35, -36, 20]];
 const LINK = { E: [[-94.95, 33.05], [-93.55, 33.2]], N: [[-99.18, 34.08], [-98.7, 34.95]], L: [[-99.51, 27.57], [-100.4, 27.35]], R: [[-98.37, 26.2], [-99.1, 25.75]] };
 const CITY = [["Houston", 29.76, -95.37, 0], ["Dallas", 32.78, -96.8, 0], ["San Antonio", 29.42, -98.49, 0], ["Austin", 30.27, -97.74, 0], ["El Paso", 31.76, -106.49, 0], ["Midland", 32, -102.08, 0], ["Lubbock", 33.58, -101.86, 0], ["Amarillo", 35.2, -101.83, 0], ["Corpus Christi", 27.8, -97.4, 0], ["Laredo", 27.51, -99.51, 0], ["Abilene", 32.45, -99.73, 1], ["Fort Worth", 32.75, -97.33, 2], ["Waco", 31.55, -97.15, 1], ["San Angelo", 31.46, -100.44, 1], ["Brownsville", 25.9, -97.5, 1], ["Wichita Falls", 33.91, -98.49, 1], ["Tyler", 32.35, -95.3, 1], ["Beaumont", 30.08, -94.13, 0], ["Longview", 32.5, -94.74, 1], ["Victoria", 28.8, -97, 2], ["Odessa", 31.85, -102.37, 2], ["Fort Stockton", 30.89, -102.88, 2], ["Del Rio", 29.36, -100.9, 2]];
 const NEAR = ["Houston", "Dallas", "San Antonio", "Austin", "Midland", "Lubbock", "Corpus Christi", "Laredo"];
@@ -332,6 +333,12 @@ function legend() {
   $("#legend").innerHTML = mode === "source" ? FUELS.map((f, i) => `<span${f === "Other" ? ' class="more"' : ""}>${svg(f, color(i))}${f === "Storage" ? "Batteries" : f === "Other" ? "Other, like biomass" : f}</span>`).join("") + `<span><i style="background:${mapDark ? "#74858f" : "#71828a"}"></i>Other grids, no live data</span><small>Each symbol is a whole power plant or wind farm, not one turbine. A line takes the color of its biggest source. Dots move the way the power flows.</small>`
     : mode === "volts" ? [345, 138, 115, 69].map(v => `<span><i style="background:${VOLT[v][mapDark ? 0 : 1]}"></i>${v} kV, ${{ 345: "highways", 138: "main roads", 115: "main roads, Lubbock", 69: "local roads" }[v]}</span>`).join("") + "<small>kV means thousands of volts. A home outlet is 120 volts.</small>"
     : `<span>Texas average, ${usd(middle())}</span><span class="ramp" style="background:linear-gradient(90deg,${c(-w)},${c(0)},${c(w)})"></span><span class="ends"><b>$${w}+ cheaper</b><b>$${w}+ more</b></span>`;
+  room();
+}
+function room() {
+  const l = $("#legend"), low = $(".say").getBoundingClientRect().bottom + 10;
+  l.className = "";
+  for (const c of ["wide", "bare"]) if (l.getBoundingClientRect().top < low) l.classList.add(c);
 }
 function ribbon() {
   const c = $("#sky"), r = dpr(), w = c.clientWidth, h = c.clientHeight; if (index.length < 2 || !w) return;
@@ -350,11 +357,27 @@ function ribbon() {
 }
 function show(d) { data = d; look(); if (mode === "price") legend(); group(); text(); draw(); ribbon(); }
 
+const fits = new ResizeObserver(room); fits.observe($(".say")); fits.observe($("#stage"));
 const zoom = d3.zoom().on("zoom", e => { view = e.transform; $("#tip").hidden = true; $("#stage").classList.toggle("near", view.k > base * 1.35); stale = true; });
+function free() {
+  const o = $("#stage").getBoundingClientRect(), box = [".name", "header nav", ".say", "#legend", ".views", ".zoom"].map(q => $(q).getBoundingClientRect()).map(r => [r.left - o.left - 8, r.top - o.top - 8, r.right - o.left + 8, r.bottom - o.top + 8]);
+  const a = project([-106.6, 36.5]), b = project([-93.5, 25.8]), big = W >= 700;
+  const pts = net.lines.filter((l, n) => n % 12 === 0).map(l => [...l.p[0], 0, 0]).concat(EDGE.map(([lo, la, x, y]) => [...project([lo, la]), big ? x : x / 2, y]));
+  const most = Math.min((W - 16) / (b[0] - a[0]), (H - 24) / (b[1] - a[1])), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  let best = null;
+  for (let k = most; k > most * .55; k *= .97) {
+    for (let m = 0; m <= 14; m++) for (let n = 0; n <= 14; n++) {
+      const x = W * (.3 + m * .4 / 14) - mid[0] * k, y = H * (.3 + n * .4 / 14) - mid[1] * k; let bad = 0;
+      for (const [p, q, u, v] of pts) { const c = p * k + x + u, d = q * k + y + v; if (c < 6 || d < 6 || c > W - 6 || d > H - 6 || box.some(r => c > r[0] && c < r[2] && d > r[1] && d < r[3])) bad++; }
+      const far = Math.hypot(m - 7, n - 7);
+      if (!best || bad < best.bad || bad === best.bad && k === best.k && far < best.far) best = { bad, far, k, x, y };
+    }
+    if (!best.bad) break;
+  }
+  return best;
+}
 function home(ms = 0) {
-  const phone = W < 700, [a, b] = [project([-106.6, 36.5]), project([-93.5, 25.8])], w = b[0] - a[0], h = b[1] - a[1], top = phone ? 90 : 20;
-  const k = Math.min((W - 16) / w, (H - top - 16) / h), x = (W - w * k) / 2 + (phone ? 0 : Math.min(110, (W - w * k) / 2.4));
-  const t = d3.zoomIdentity.translate(x - a[0] * k, top + (H - top - h * k) / 2 - a[1] * k).scale(k), s = d3.select(map);
+  const { k, x, y } = free(), t = d3.zoomIdentity.translate(x, y).scale(k), s = d3.select(map);
   base = k; zoom.scaleExtent([k * .7, k * 40]);
   (ms && !still.matches ? s.transition().duration(ms).ease(d3.easeCubicOut) : s).call(zoom.transform, t);
 }
@@ -362,12 +385,12 @@ function go(f) {
   hot = f;
   const p = project([d3.mean(f.spot, s => s[0]), d3.mean(f.spot, s => s[1])]), k = Math.max(view.k, 3), s = d3.select(map);
   (still.matches ? s : s.transition().duration(900).ease(d3.easeCubicOut)).call(zoom.transform, d3.zoomIdentity.translate(W / 2 - p[0] * k, H / 2 - p[1] * k).scale(k));
-  if (W < 700) scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });
+  if (innerWidth <= 1040) scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });
 }
 function size() {
-  const s = $("#stage"), w = W; W = s.clientWidth; H = s.clientHeight;
+  const s = $("#stage"), w = W, h = H; W = s.clientWidth; H = s.clientHeight;
   for (const c of [map, dots, tags]) { c.width = W * dpr(); c.height = H * dpr(); }
-  if (w !== W) home();
+  room(); if (w !== W || h !== H) home();
   draw(); ribbon();
 }
 

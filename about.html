@@ -6,7 +6,7 @@
 <title>Sources and accuracy, Howdy Texas</title>
 <meta name="description" content="Which numbers on the map are published, which are calculated, and how close the calculated ones are.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <style>
 body { display: block; overflow: auto; height: auto; font-size: 17px; line-height: 1.55; }
 article { max-width: 1680px; margin: 0 auto; padding: 16px clamp(20px, 5vw, 96px) 90px; }
@@ -14,7 +14,6 @@ article > p { max-width: 74ch; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(40px, 6vw, 120px); }
 @media (min-width: 1000px) { .two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two section { max-width: 760px; } .fig { padding-top: 52px; } #chart { height: 300px; } }
 @media (max-width: 999px) { #chart { height: 210px; } }
-@media (max-width: 560px) { table { font-size: 14px; } th, td { padding-right: 9px; } }
 .bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; background: var(--panel); }
 .back { padding: 11px 18px 9px; border-radius: 8px; background: var(--focus); color: var(--panel); font-weight: 700; font-size: 16px; text-decoration: none; white-space: nowrap; }
 .back:hover { filter: brightness(1.08); }
@@ -32,10 +31,14 @@ dd { margin: 2px 0 0; color: var(--soft); }
 table { width: 100%; border-collapse: collapse; font-size: 16px; }
 th { text-align: left; font-weight: 650; color: var(--soft); }
 th, td { padding: 9px 16px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.n { text-align: right; white-space: nowrap; }
+.n { text-align: right; }
+td.n { white-space: nowrap; }
+#score tr > :last-child { padding-right: 0; }
 #chart { width: 100%; display: block; margin-top: 18px; }
 .key { display: flex; gap: 22px; font-size: 15px; margin-top: 8px; }
 .key i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+@media (max-width: 560px) { table { font-size: 14px; } th, td { padding-right: 9px; } }
+@media (max-width: 350px) { table { font-size: 12.5px; } th, td { padding-right: 6px; } }
 </style>
 </head>
 <body>
@@ -73,21 +76,22 @@ th, td { padding: 9px 16px 7px 0; border-bottom: 1px solid var(--rule); vertical
 <tr><td>Wind and solar by region</td><td>ERCOT hourly averages</td><td>Hourly</td></tr>
 <tr><td>Temperature</td><td>National Weather Service airport readings</td><td>About hourly</td></tr>
 </table></div>
-<p style="margin-top:16px">The fuel groups are ERCOT's own. It gives no separate number for oil, and says its gas total may include plants that use diesel or fuel oil. Other covers small sources like biomass. ERCOT's plant list for December 2026 has no geothermal or pumped storage plants.</p>
-<p style="margin-top:16px">A line's cost is ERCOT's shadow price: what it would save, in dollars per MWh, if that line could carry one more megawatt. Most limits are about what the line would carry if another line failed, so the megawatts shown with them are often higher than what is on the line now.</p>
 </section>
 <section>
 <h2>Calculated numbers</h2>
 <p><b>Flow on each line.</b> Worked out from ERCOT's live totals, where the plants are and how the lines connect.</p>
 <p><b>Output of each plant.</b> ERCOT's live total for each fuel, shared between the plants that use it.</p>
 <p><b>Source of the power on a line.</b> Followed from the plants through the lines.</p>
+<h2>Fuels and line costs</h2>
+<p>The fuel groups are ERCOT's own. It gives no separate number for oil, and says its gas total may include plants that use diesel or fuel oil. Other covers small sources like biomass. ERCOT's plant list for December 2026 has no geothermal or pumped storage plants.</p>
+<p>A line's cost is ERCOT's shadow price: what it would save, in dollars per MWh, if that line could carry one more megawatt. Most limits are about what the line would carry if another line failed, so the megawatts shown with them are often higher than what is on the line now.</p>
 </section>
 </div>
 <div class="two">
 <section>
 <h2>How close the flows are</h2>
 <p>ERCOT publishes the real flow on two big paths when they are near their limits: power leaving West Texas and power leaving the Panhandle. Those readings are not used in the calculation, so they are a fair check.</p>
-<div class="scroll"><table id="score"><tr><th>Path</th><th class="n">ERCOT average</th><th class="n">Ours</th><th class="n">Average miss</th><th class="n">Readings</th></tr></table></div>
+<div class="scroll"><table id="score"><tr><th>Path</th><th class="n">ERCOT average, MW</th><th class="n">Ours, MW</th><th class="n">Average miss, MW</th><th class="n">Readings</th></tr></table></div>
 <p style="margin-top:16px">Two big paths being close does not prove that every line is. Small lines, and lines near cities, are the least certain. Do not use this map for trading or operations.</p>
 </section>
 <section class="fig">
@@ -129,15 +133,16 @@ get(FAR + "live/days.json").then(d => Promise.all(d.slice(-14).map(x => get(FAR 
   const n = d3.format(",.0f"), names = { west: "Leaving West Texas", panhandle: "Leaving the Panhandle" };
   for (const k in names) {
     const d = rows.filter(r => r.ercot?.[k] != null), t = document.querySelector("#score").insertRow();
-    const cells = d.length ? [n(d3.mean(d, r => r.ercot[k])) + " MW", n(d3.mean(d, r => r.ours[k])) + " MW", n(d3.mean(d, r => Math.abs(r.ours[k] - r.ercot[k]))) + " MW", d.length] : ["–", "–", "–", 0];
+    const cells = d.length ? [n(d3.mean(d, r => r.ercot[k])), n(d3.mean(d, r => r.ours[k])), n(d3.mean(d, r => Math.abs(r.ours[k] - r.ercot[k]))), d.length] : ["–", "–", "–", 0];
     [names[k], ...cells].forEach((c, i) => { const x = t.insertCell(); x.textContent = c; if (i) x.className = "n"; });
   }
   const s = d3.select("#chart"), W = s.node().clientWidth, H = s.node().clientHeight, css = getComputedStyle(document.documentElement);
   s.attr("viewBox", [0, 0, W, H]);
   const x = d3.scaleTime(d3.extent(rows, r => r.t * 1000), [52, W - 6]), y = d3.scaleLinear([Math.min(0, d3.min(rows, r => r.ours.west)), d3.max(rows, r => Math.max(r.ours.west, r.ercot?.west || 0))], [H - 26, 8]).nice();
   s.append("g").attr("fill", css.getPropertyValue("--soft")).attr("stroke", "none").attr("font-size", 13).selectAll("g").data(y.ticks(4)).join("g").call(g => { g.append("line").attr("x1", 52).attr("x2", W).attr("y1", y).attr("y2", y).attr("stroke", css.getPropertyValue("--rule")); g.append("text").attr("x", 44).attr("y", d => y(d) + 5).attr("text-anchor", "end").text(n); });
-  const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric" });
-  s.append("g").attr("fill", css.getPropertyValue("--soft")).attr("stroke", "none").attr("font-size", 13).selectAll("text").data(x.ticks(W < 500 ? 3 : 5)).join("text").attr("x", x).attr("y", H - 5).attr("text-anchor", "middle").text(d => when.format(d));
+  const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric" });
+  const [t0, t1] = x.domain(), step = Math.ceil((t1 - t0) / 864e5 / (W < 500 ? 4 : 7)), noon = d3.utcDay.range(t0, t1, step).map(d => +d + 648e5).filter(d => d > +t0 + 432e5 && d < t1 - 432e5);
+  s.append("g").attr("fill", css.getPropertyValue("--soft")).attr("stroke", "none").attr("font-size", 13).selectAll("text").data(noon).join("text").attr("x", x).attr("y", H - 5).attr("text-anchor", "middle").text(d => when.format(d));
   s.append("path").attr("stroke", "#46c7ae").attr("stroke-width", 2.5).attr("d", d3.line(r => x(r.t * 1000), r => y(r.ours.west))(rows));
   s.append("g").attr("fill", "#f2b134").attr("stroke", "none").selectAll("circle").data(rows.filter(r => r.ercot?.west != null)).join("circle").attr("cx", r => x(r.t * 1000)).attr("cy", r => y(r.ercot.west)).attr("r", 3.2);
 });
