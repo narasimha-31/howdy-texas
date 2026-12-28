@@ -323,13 +323,13 @@ function text() {
     $("#temps").innerHTML = NEAR.filter(n => C.at[n] != null).sort((a, b) => C.at[b] - C.at[a]).map(n => `<li><span>${n}</span><span>${C.at[n]}°F</span></li>`).join("");
   }
   $("#ties").innerHTML = data.ties.E == null ? "<li><span>Not saved for this time</span></li>" : Object.entries(TIES).map(([k, n]) => { const v = data.ties[k] || 0; return `<li><span>${n}</span><span>${Math.abs(v) < 2 ? "Idle" : comma(Math.abs(v)) + " MW " + (v > 0 ? "coming in" : "going out")}</span></li>`; }).join("");
-  $("#clock").textContent = live ? "Live, " + clock(pulse ? Math.max(pulse.time, data.time) : data.time) : clock(data.time);
+  $("#clock").textContent = (live ? "Live, " : "") + clock(live && pulse ? Math.max(pulse.time, data.time) : data.time, { timeZoneName: "short" });
   $("#now").classList.toggle("live", live && Date.now() / 1000 - data.time < 1200);
 }
 function legend() {
   if (!data) return;
   const w = reach(), c = cost(w);
-  $("#legend").innerHTML = mode === "source" ? FUELS.slice(0, 7).map((f, i) => `<span>${svg(f, color(i))}${f === "Storage" ? "Batteries" : f}</span>`).join("") + `<span><i style="background:${mapDark ? "#74858f" : "#71828a"}"></i>Other grids, no live data</span><small>A line takes the color of its biggest source. Dots move the way the power flows.</small>`
+  $("#legend").innerHTML = mode === "source" ? FUELS.slice(0, 7).map((f, i) => `<span>${svg(f, color(i))}${f === "Storage" ? "Batteries" : f}</span>`).join("") + `<span><i style="background:${mapDark ? "#74858f" : "#71828a"}"></i>Other grids, no live data</span><small>Each symbol is a whole power plant or wind farm, not one turbine. A line takes the color of its biggest source. Dots move the way the power flows.</small>`
     : mode === "volts" ? [345, 138, 115, 69].map(v => `<span><i style="background:${VOLT[v][mapDark ? 0 : 1]}"></i>${v} kV, ${{ 345: "highways", 138: "main roads", 115: "main roads, Lubbock", 69: "local roads" }[v]}</span>`).join("") + "<small>kV means thousands of volts. A home outlet is 120 volts.</small>"
     : `<span>Texas average, ${usd(middle())}</span><span class="ramp" style="background:linear-gradient(90deg,${c(-w)},${c(0)},${c(w)})"></span><span class="ends"><b>$${w}+ cheaper</b><b>$${w}+ more</b></span>`;
 }
