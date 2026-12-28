@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-sky="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources and accuracy, Howdy Texas</title>
+<meta name="description" content="Which numbers on the map are published, which are calculated, and how close the calculated ones are.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+body { display: block; overflow: auto; height: auto; font-size: 17px; line-height: 1.55; }
+article { max-width: 1680px; margin: 0 auto; padding: 16px clamp(20px, 5vw, 96px) 90px; }
+article > p { max-width: 74ch; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(40px, 6vw, 120px); }
+@media (min-width: 1000px) { .two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two section { max-width: 760px; } .fig { padding-top: 52px; } #chart { height: 300px; } }
+@media (max-width: 999px) { #chart { height: 210px; } }
+@media (max-width: 560px) { table { font-size: 14px; } th, td { padding-right: 9px; } }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; background: var(--panel); }
+.back { padding: 11px 18px 9px; border-radius: 8px; background: var(--focus); color: var(--panel); font-weight: 700; font-size: 16px; text-decoration: none; white-space: nowrap; }
+.back:hover { filter: brightness(1.08); }
+#words { scroll-margin-top: 78px; }
+.name { display: inline-flex; gap: 9px; align-items: center; font-weight: 750; text-decoration: none; }
+h1 { font-size: clamp(31px, 5vw, 46px); line-height: 1.07; letter-spacing: -.02em; font-weight: 780; margin: 54px 0 18px; text-wrap: balance; }
+h2 { font-size: 24px; line-height: 1.2; margin: 52px 0 12px; font-weight: 720; }
+p + p { margin-top: 14px; }
+dl { display: grid; gap: 18px clamp(40px, 6vw, 120px); margin-top: 18px; }
+@media (min-width: 1000px) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+dl div { max-width: 760px; }
+dt { font-weight: 700; }
+dd { margin: 2px 0 0; color: var(--soft); }
+.scroll { overflow-x: auto; margin-top: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th { text-align: left; font-weight: 650; color: var(--soft); }
+th, td { padding: 9px 16px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.n { text-align: right; white-space: nowrap; }
+#chart { width: 100%; display: block; margin-top: 18px; }
+.key { display: flex; gap: 22px; font-size: 15px; margin-top: 8px; }
+.key i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<article>
+<div class="bar"><a class="name" href="./"><svg viewBox="0 -2 48 24" aria-hidden="true"><path d="M2 10C6.500-4 12.500-4 17 10S27.500 24 32 10 41.500-4 46 10"/></svg><span>Howdy Texas</span></a><a class="back" href="./">Back to the map</a></div>
+<h1>What is measured, what is calculated, and how close it is</h1>
+<p>ERCOT, which runs most of the Texas grid, publishes a lot of live data. It does not make the flow on every line or the live output of every plant public. This site uses ERCOT's numbers wherever they exist and calculates the rest.</p>
+
+<section id="words">
+<h2>How to read the map</h2>
+<dl>
+<div><dt>MW, megawatt</dt><dd>How much power is being made or used right now. By ERCOT's own figure, 1 MW is enough for about 250 homes when demand is highest.</dd></div>
+<div><dt>Hz, frequency</dt><dd>The pulse of the grid. It sits near 60 when the power being made matches the power being used. It drops when there is too little and rises when there is too much.</dd></div>
+<div><dt>kV, line size</dt><dd>Voltage in thousands of volts. Think of roads: 345 kV lines are the highways, 138 and 115 kV are main roads, 69 kV are local roads. A home outlet is 120 volts.</dd></div>
+<div><dt>Price</dt><dd>What power sells for between companies, set by ERCOT every five minutes at hundreds of places. $20 per MWh is 2 cents per kWh. A home bill also has delivery and other charges, and many homes pay a fixed rate that does not move with this price.</dd></div>
+<div><dt>Why a price can be $0</dt><dd>Some places make more power than the lines out of there can carry. The extra has nowhere to go, so it is worth nothing. Below zero, plants pay to keep running.</dd></div>
+<div><dt>Full line</dt><dd>A line can only carry so much before it overheats or puts the grid at risk. When one is full, ERCOT turns up plants on the far side of it, which often cost more.</dd></div>
+<div><dt>If another line trips</dt><dd>ERCOT leaves room so that losing any one line does not overload the next. A line can count as full while it still has room today.</dd></div>
+<div><dt>Batteries</dt><dd>Charging batteries use power like a customer. Discharging batteries make power like a plant.</dd></div>
+</dl>
+</section>
+
+<div class="two">
+<section>
+<h2>Published numbers</h2>
+<div class="scroll"><table>
+<tr><th>On the map</th><th>Source</th><th>Updated</th></tr>
+<tr><td>Frequency and demand</td><td>ERCOT real-time system conditions</td><td>Under a minute</td></tr>
+<tr><td>Power by fuel, links to other grids</td><td>ERCOT dashboards</td><td>5 minutes</td></tr>
+<tr><td>Price at each point</td><td>ERCOT real-time prices</td><td>5 minutes</td></tr>
+<tr><td>Price by area</td><td>ERCOT settlement prices</td><td>15 minutes</td></tr>
+<tr><td>Full lines, their limits and costs</td><td>ERCOT binding constraints</td><td>Posted hourly</td></tr>
+<tr><td>Lines that may fill up next</td><td>ERCOT hourly reliability plan</td><td>Hourly</td></tr>
+<tr><td>Power plants out of service</td><td>ERCOT generation outages</td><td>5 minutes</td></tr>
+<tr><td>Wind and solar by region</td><td>ERCOT hourly averages</td><td>Hourly</td></tr>
+</table></div>
+<p style="margin-top:16px">A line's cost is ERCOT's shadow price: what it would save, in dollars per MWh, if that line could carry one more megawatt. Most limits are about what the line would carry if another line failed, so the megawatts shown with them are often higher than what is on the line now.</p>
+</section>
+<section>
+<h2>Calculated numbers</h2>
+<p><b>Flow on each line.</b> Worked out from ERCOT's live totals, where the plants are and how the lines connect.</p>
+<p><b>Output of each plant.</b> ERCOT's live total for each fuel, shared between the plants that use it.</p>
+<p><b>Source of the power on a line.</b> Followed from the plants through the lines.</p>
+</section>
+</div>
+<div class="two">
+<section>
+<h2>How close the flows are</h2>
+<p>ERCOT publishes the real flow on two big paths when they are near their limits: power leaving West Texas and power leaving the Panhandle. Those readings are not used in the calculation, so they are a fair check.</p>
+<div class="scroll"><table id="score"><tr><th>Path</th><th class="n">ERCOT average</th><th class="n">Ours</th><th class="n">Average miss</th><th class="n">Readings</th></tr></table></div>
+<p style="margin-top:16px">Two big paths being close does not prove that every line is. Small lines, and lines near cities, are the least certain. Do not use this map for trading or operations.</p>
+</section>
+<section class="fig">
+<svg id="chart" role="img" aria-label="Our West Texas export next to ERCOT's readings"></svg>
+<div class="key"><span><i style="background:#46c7ae"></i>Ours, West Texas</span><span><i style="background:#f2b134"></i>ERCOT</span></div>
+</section>
+</div>
+<div class="two">
+<section>
+<h2>Past days</h2>
+<p>Every day since December 26, 2026 is saved every 15 minutes. December 20 to 25 were filled in later, one picture an hour, using the hourly fuel mix and grid links ERCOT reports to the <a href="https://www.eia.gov/electricity/gridmonitor/dashboard/electric_overview/balancing_authority/ERCO">US Energy Information Administration</a>. For those days the split between the two links to each neighbor is our estimate.</p>
+</section>
+<section>
+<h2>What is missing</h2>
+<p>ERCOT keeps two lists for registered companies only: the live flow on each line, and the power lines that are out of service. So this map treats every line as switched on, and a line that is out for repairs still shows power.</p>
+<p>El Paso is on the western US grid. Most of the northern Panhandle, parts of East Texas and the Beaumont area are on the eastern US grid. ERCOT does not run those lines, so they are drawn in gray with no flow. The border between the grids was worked out from ERCOT's station list and the owners of the lines. Lines below 69 kV are left out. ERCOT names stations with short codes, and some have not been matched to a place yet. Those lines appear in the list but not on the map. About one plant in seven is placed at the center of its county.</p>
+</section>
+</div>
+<div class="two">
+<section>
+<h2>Map and other data</h2>
+<p>Lines and substations are © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, under the Open Database License. Plant locations are from the <a href="https://www.eia.gov/electricity/data/eia860m/">US Energy Information Administration</a>. Population and county borders are from the US Census Bureau. Live data is from <a href="https://www.ercot.com/gridmktinfo/dashboards">ERCOT</a>.</p>
+<p>The colors of the land follow the real position of the sun over each county.</p>
+<p>The idea came from similar maps in Europe, including <a href="https://380kv.eu/">380kv.eu</a> and <a href="https://50hertsia.fi/">50hertsia.fi</a>. This site is independent and is not connected to ERCOT.</p>
+</section>
+<section>
+<h2>Who made this</h2>
+<p>Narasimha Royal, in Houston. <a href="https://www.linkedin.com/in/narasimha3112/" target="_blank" rel="noopener">Find me on LinkedIn</a>.</p>
+</section>
+</div>
+<p style="margin-top:40px"><a class="back" style="display:inline-block" href="./">Back to the map</a></p>
+</article>
+<script src="vendor/d3.min.js"></script>
+<script>
+const FAR = location.hostname.endsWith("github.io") ? "https://d3o5hbcljlcprz.cloudfront.net/" : "";
+const get = u => fetch(u, { cache: "no-cache" }).then(r => r.json());
+get(FAR + "live/days.json").then(d => Promise.all(d.slice(-14).map(x => get(FAR + `live/d/${x}.json`)))).then(all => {
+  const rows = all.flat();
+  const n = d3.format(",.0f"), names = { west: "Leaving West Texas", panhandle: "Leaving the Panhandle" };
+  for (const k in names) {
+    const d = rows.filter(r => r.ercot?.[k] != null), t = document.querySelector("#score").insertRow();
+    const cells = d.length ? [n(d3.mean(d, r => r.ercot[k])) + " MW", n(d3.mean(d, r => r.ours[k])) + " MW", n(d3.mean(d, r => Math.abs(r.ours[k] - r.ercot[k]))) + " MW", d.length] : ["–", "–", "–", 0];
+    [names[k], ...cells].forEach((c, i) => { const x = t.insertCell(); x.textContent = c; if (i) x.className = "n"; });
+  }
+  const s = d3.select("#chart"), W = s.node().clientWidth, H = s.node().clientHeight, css = getComputedStyle(document.documentElement);
+  s.attr("viewBox", [0, 0, W, H]);
+  const x = d3.scaleTime(d3.extent(rows, r => r.t * 1000), [52, W - 6]), y = d3.scaleLinear([Math.min(0, d3.min(rows, r => r.ours.west)), d3.max(rows, r => Math.max(r.ours.west, r.ercot?.west || 0))], [H - 26, 8]).nice();
+  s.append("g").attr("fill", css.getPropertyValue("--soft")).attr("stroke", "none").attr("font-size", 13).selectAll("g").data(y.ticks(4)).join("g").call(g => { g.append("line").attr("x1", 52).attr("x2", W).attr("y1", y).attr("y2", y).attr("stroke", css.getPropertyValue("--rule")); g.append("text").attr("x", 44).attr("y", d => y(d) + 5).attr("text-anchor", "end").text(n); });
+  const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric" });
+  s.append("g").attr("fill", css.getPropertyValue("--soft")).attr("stroke", "none").attr("font-size", 13).selectAll("text").data(x.ticks(W < 500 ? 3 : 5)).join("text").attr("x", x).attr("y", H - 5).attr("text-anchor", "middle").text(d => when.format(d));
+  s.append("path").attr("stroke", "#46c7ae").attr("stroke-width", 2.5).attr("d", d3.line(r => x(r.t * 1000), r => y(r.ours.west))(rows));
+  s.append("g").attr("fill", "#f2b134").attr("stroke", "none").selectAll("circle").data(rows.filter(r => r.ercot?.west != null)).join("circle").attr("cx", r => x(r.t * 1000)).attr("cy", r => y(r.ercot.west)).attr("r", 3.2);
+});
+</script>
+</body>
+</html>

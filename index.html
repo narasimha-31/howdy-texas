@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-sky="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Howdy Texas: the Texas power grid, live</title>
+<meta name="description" content="A live map of the Texas power grid: where power is made, how it moves, which lines are full and what it costs.">
+<meta name="theme-color" content="#0f1b25">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="map" aria-hidden="true"></canvas>
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <canvas id="tags" aria-hidden="true"></canvas>
+  <header>
+    <a class="name" href="./"><svg viewBox="0 -2 48 24" aria-hidden="true"><path d="M2 10C6.500-4 12.500-4 17 10S27.500 24 32 10 41.500-4 46 10"/></svg><span>Howdy Texas<small>by Narasimha Royal</small></span></a>
+    <nav><a href="about.html#words">How to read this</a><a href="about.html">Sources and accuracy</a></nav>
+  </header>
+  <section class="say"><h1 id="headline">Reading the grid</h1><p id="lede"></p></section>
+  <div id="legend"></div>
+  <div class="views" role="group" aria-label="Color the map by">
+    <button data-mode="source" aria-pressed="true">Power source</button><button data-mode="price" aria-pressed="false">Price</button><button data-mode="volts" aria-pressed="false">Line size</button>
+  </div>
+  <div class="zoom"><button id="in" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button><button id="out" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button id="fit" aria-label="Show all of Texas"><svg viewBox="0 0 20 20"><path d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4"/></svg></button></div>
+  <div id="tip" role="status" hidden></div>
+</main>
+<aside id="panel" aria-label="Readings">
+  <section class="top"><div><b id="demand">–</b><span id="mwnote">MW in use</span></div><div><b id="hz">–</b><span id="hznote">Hz, target 60</span></div></section>
+  <section><h2>Where the power comes from</h2><p id="fuelnote"></p><div id="stack"></div><ul id="fuels"></ul></section>
+  <section><h2 id="fullhead">Full lines</h2><p id="fullnote"></p><ul id="full" class="lines"></ul></section>
+  <section id="soon" hidden><h2>May fill up next</h2><p>ERCOT's own plan for the hours ahead. It can change every hour.</p><ul id="ahead" class="lines"></ul></section>
+  <section id="costs"><h2>Price by area</h2><p id="pricenote"></p><ul id="prices"></ul><p id="spots" hidden></p></section>
+  <section><h2>Links to other grids</h2><ul id="ties"></ul></section>
+  <section id="broken" hidden><h2>Power plants out of service</h2><p id="outnote"></p><ul id="outs"></ul></section>
+</aside>
+<footer id="time">
+  <button id="play" aria-label="Play the last day"><svg viewBox="0 0 20 20"><path d="M6 3.500v13l10-6.500z"/></svg></button>
+  <div class="date"><button id="prev" aria-label="Day before"><svg viewBox="0 0 20 20"><path d="M12.500 4.500L7 10l5.500 5.500"/></svg></button><input id="day" type="date" aria-label="Pick a date"><button id="next" aria-label="Day after"><svg viewBox="0 0 20 20"><path d="M7.500 4.500L13 10l-5.500 5.500"/></svg></button><p id="daynote" role="status" hidden></p></div>
+  <div class="ribbon"><canvas id="sky" aria-hidden="true"></canvas><input id="scrub" type="range" min="0" max="1" value="1" step="1" aria-label="Time"></div>
+  <button id="now"><i></i><span id="clock">Live</span></button>
+</footer>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson.min.js"></script>
+<script src="app.js" type="module"></script>
+</body>
+</html>
