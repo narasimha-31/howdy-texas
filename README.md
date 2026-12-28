@@ -13,6 +13,8 @@ ERCOT runs most of the Texas grid. The map reads its public data all day and nig
 - Prices by area: every 15 minutes
 - Full lines: every hour
 
+City temperatures come from National Weather Service airport readings, about once an hour.
+
 ERCOT does not make the live flow on each line public. The map works that out from the live numbers above, and the site shows how close it gets.
 
 ## Good to know
