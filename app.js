@@ -358,7 +358,8 @@ function ribbon() {
 function show(d) { data = d; look(); if (mode === "price") legend(); group(); text(); draw(); ribbon(); }
 
 const fits = new ResizeObserver(room); fits.observe($(".say")); fits.observe($("#stage"));
-const zoom = d3.zoom().on("zoom", e => { view = e.transform; $("#tip").hidden = true; $("#stage").classList.toggle("near", view.k > base * 1.35); stale = true; });
+let rest = null;
+const zoom = d3.zoom().on("zoom", e => { view = e.transform; $("#tip").hidden = true; $("#stage").classList.toggle("near", !!rest && (Math.abs(view.k / rest.k - 1) > .03 || Math.hypot(view.x - rest.x, view.y - rest.y) > 14)); stale = true; });
 function free() {
   const o = $("#stage").getBoundingClientRect(), box = [".name", "header nav", ".say", "#legend", ".views", ".zoom"].map(q => $(q).getBoundingClientRect()).map(r => [r.left - o.left - 8, r.top - o.top - 8, r.right - o.left + 8, r.bottom - o.top + 8]);
   const a = project([-106.6, 36.5]), b = project([-93.5, 25.8]), big = W >= 700;
@@ -378,7 +379,7 @@ function free() {
 }
 function home(ms = 0) {
   const { k, x, y } = free(), t = d3.zoomIdentity.translate(x, y).scale(k), s = d3.select(map);
-  base = k; zoom.scaleExtent([k * .7, k * 40]);
+  base = k; rest = t; zoom.scaleExtent([k * .7, k * 40]);
   (ms && !still.matches ? s.transition().duration(ms).ease(d3.easeCubicOut) : s).call(zoom.transform, t);
 }
 function go(f) {

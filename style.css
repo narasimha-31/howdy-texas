@@ -30,10 +30,9 @@ header .name small { display: block; font-size: 13px; font-weight: 560; }
 .say p { margin-top: 12px; font-size: 16px; font-weight: 560; max-width: 32ch; }
 .say { transition: opacity .3s; }
 .near .say { opacity: 0; }
-.near header a, .near #legend { background: var(--panel); color: var(--ink); border-radius: 8px; }
-.near header a { padding: 8px 12px 6px; }
-.near #legend { padding: 10px 14px 8px; }
-.views { position: absolute; left: 24px; bottom: 22px; display: flex; background: var(--panel); border-radius: 8px; padding: 3px; transition: background-color 1.2s; }
+.name, header nav, #legend { --pad: 10px; border-radius: 2px; transition: background-color .2s, box-shadow .2s; }
+.near .name, .near header nav, .near #legend { background: var(--panel); color: var(--ink); box-shadow: 0 0 0 var(--pad) var(--panel); }
+.views { position: absolute; left: 14px; bottom: 22px; display: flex; background: var(--panel); border-radius: 8px; padding: 3px; transition: background-color 1.2s; }
 .views button { padding: 9px 14px 7px; border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--soft); }
 .views button:hover { color: var(--ink); }
 .views button[aria-pressed="true"] { background: var(--press); color: var(--ink); }
@@ -46,7 +45,7 @@ header .name small { display: block; font-size: 13px; font-weight: 560; }
 #legend.wide { grid-template-columns: auto auto; column-gap: 18px; justify-content: start; }
 #legend.wide small { grid-column: 1 / -1; max-width: 330px; }
 #legend.bare small { display: none; }
-.zoom { position: absolute; right: 18px; bottom: 22px; display: grid; background: var(--panel); border-radius: 8px; overflow: hidden; transition: background-color 1.2s; }
+.zoom { position: absolute; right: 14px; bottom: 22px; display: grid; background: var(--panel); border-radius: 8px; overflow: hidden; transition: background-color 1.2s; }
 .zoom button { width: 40px; height: 40px; display: grid; place-items: center; }
 .zoom button:hover { background: var(--press); }
 .zoom svg { width: 18px; }
@@ -117,16 +116,16 @@ li span:nth-child(3) { color: var(--soft); }
   .say { left: 16px; top: 62px; width: 80%; }
   .say h1 { font-size: 22px; }
   .say p { font-size: 14.5px; margin-top: 6px; }
-  .views { left: 16px; bottom: 14px; }
+  .views { left: 8px; bottom: 14px; }
   .views button { padding: 12px 11px 10px; font-size: 13.5px; }
-  .near header a { padding: 6px 8px 4px; }
-  #legend { left: 16px; bottom: 68px; font-size: 12.5px; }
+  .name, header nav, #legend { --pad: 8px; }
+  #legend { left: 16px; bottom: 75px; font-size: 12.5px; }
   [data-view="source"] #legend, [data-view="source"] #legend.wide { grid-template-columns: repeat(4, auto); justify-content: start; gap: 3px 11px; }
   [data-view="source"] #legend span { gap: 5px; }
   [data-view="source"] #legend span:last-of-type { grid-column: 1 / -1; }
   #legend svg { width: 16px; height: 16px; }
   #legend small, #legend .more { display: none; }
-  .zoom { right: 14px; bottom: 14px; }
+  .zoom { right: 8px; bottom: 14px; }
   #time { order: 1; position: sticky; top: 0; z-index: 2; height: 70px; flex: none; padding: 0 14px; gap: 10px; background: var(--panel); border-bottom: 1px solid var(--rule); }
   #time { display: grid; grid-template: "date now" auto "row row" auto / auto auto; justify-content: space-between; height: auto; padding-block: 10px; }
   .date { grid-area: date; justify-self: start; }
