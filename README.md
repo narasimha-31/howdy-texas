@@ -12,4 +12,4 @@ This is the web page only. The model behind it is not public.
 
 Lines and substations: © OpenStreetMap contributors, Open Database License. Power plants: US Energy Information Administration and ERCOT.
 
-This project is not connected to ERCOT.
+The data comes from ERCOT, but this is an independent project. ERCOT did not make it or approve it.
