@@ -171,7 +171,7 @@ function draw() {
     T.fillStyle = mapDark ? "#101418" : "#ffffff"; T.fillText(s, p[0], y + 1.5);
   }
   for (const [id, [a, b]] of Object.entries(LINK)) {
-    const v = data.ties[id], p = on(project(a)), q = on(project(b)); if (v == null || !seen(p)) continue;
+    const v = data.ties[id], p = on(project(a)), q = on(project(b)); if (v == null || !seen(p) || small() && Math.abs(v) < 2) continue;
     const c = mapDark ? "#eef3f5" : "#15262e", idle = Math.abs(v) < 2; T.globalAlpha = idle ? .55 : 1; T.strokeStyle = c; T.lineWidth = idle ? 1.6 : 2.4; T.lineCap = "butt"; T.setLineDash([7, 5]); T.beginPath(); T.moveTo(...p); T.lineTo(...q); T.stroke(); T.setLineDash([]); T.lineCap = "round";
     const [f, t] = v > 0 ? [q, p] : [p, q], w = Math.atan2(t[1] - f[1], t[0] - f[0]); if (!idle) { T.lineWidth = 2.4; T.beginPath(); T.moveTo(t[0] - 9 * Math.cos(w - .5), t[1] - 9 * Math.sin(w - .5)); T.lineTo(...t); T.lineTo(t[0] - 9 * Math.cos(w + .5), t[1] - 9 * Math.sin(w + .5)); T.stroke(); }
     const s = idle ? (id === "L" || id === "R" ? "Mexico, idle" : "East, idle") : `${comma(Math.abs(v))} MW ${v > 0 ? "in" : "out"}`; T.font = "650 12.5px Overpass"; const wide = T.measureText(s).width, x = Math.max(wide / 2 + 4, Math.min(W - wide / 2 - 4, q[0])), y = q[1] + (b[1] > a[1] ? -13 : 14);
@@ -193,16 +193,16 @@ function draw() {
 
 let mills = [];
 function symbols(on, seen, ring) {
-  const k = view.k, R = Math.min(13, (W < 700 ? 6.5 : 8) + k * .7), taken = [], big = [], small = [];
+  const k = view.k, R = Math.min(13, (W < 700 ? 6.5 : 8) + k * .7), taken = [], big = [], tiny = [], few = small() && rest && k < rest.k * 1.5;
   mills = [];
   net.plants.map((g, i) => [g, data.gen[i], on(g.xy)]).filter(d => d[1] >= (k < 2 ? 60 : 8) && seen(d[2])).sort((a, b) => b[1] - a[1]).forEach(([g, mw, p]) => {
     const c = color(g.f);
-    const room = R * (g.f === 0 ? 2.5 : 1.95);
-    if (taken.some(q => Math.abs(q[0] - p[0]) < room && Math.abs(q[1] - p[1]) < room)) return small.push([p, c]);
+    const room = R * (g.f === 0 ? 2.5 : 1.95) * (few ? 1.5 : 1);
+    if (taken.some(q => Math.abs(q[0] - p[0]) < room && Math.abs(q[1] - p[1]) < room)) return few || tiny.push([p, c]);
     taken.push(p); big.push([g, mw, p, c]);
   });
   M.strokeStyle = ring; M.lineWidth = 1;
-  for (const [p, c] of small) { M.fillStyle = c; M.beginPath(); M.arc(...p, 2.3, 0, 7); M.fill(); M.stroke(); }
+  for (const [p, c] of tiny) { M.fillStyle = c; M.beginPath(); M.arc(...p, 2.3, 0, 7); M.fill(); M.stroke(); }
   big.reverse().forEach(([g, mw, p, c]) => {
     if (g.f === 0) {
       for (const [w, s] of [[4.5, ring], [1.8, c]]) { M.strokeStyle = s; M.lineWidth = w; M.beginPath(); M.moveTo(p[0], p[1]); M.lineTo(p[0], p[1] + R * 1.25); M.stroke(); }
@@ -330,14 +330,15 @@ function text() {
 function legend() {
   if (!data) return;
   const w = reach(), c = cost(w);
-  $("#legend").innerHTML = mode === "source" ? FUELS.map((f, i) => `<span${f === "Other" ? ' class="more"' : ""}>${svg(f, color(i))}${f === "Storage" ? "Batteries" : f === "Other" ? "Other, like biomass" : f}</span>`).join("") + `<span><i style="background:${mapDark ? "#74858f" : "#71828a"}"></i>Other grids, no live data</span><small>Each symbol is a whole power plant or wind farm, not one turbine. A line takes the color of its biggest source. Dots move the way the power flows.</small>`
+  $("#legend").innerHTML = mode === "source" ? FUELS.map((f, i) => `<span${f === "Other" ? ' class="more"' : ""}>${svg(f, color(i))}${f === "Storage" ? "Batteries" : f === "Other" ? "Other, like biomass" : f}</span>`).join("") + `<span><i style="background:${mapDark ? "#74858f" : "#71828a"}"></i>Other grids, no live data</span><small>Each symbol is a whole power plant or wind farm, not one turbine. A line takes the color of its biggest source. Dots move the way the power flows.<span class="phone"> Zoom in to see more plants.</span></small>`
     : mode === "volts" ? [345, 138, 115, 69].map(v => `<span><i style="background:${VOLT[v][mapDark ? 0 : 1]}"></i>${v} kV, ${{ 345: "highways", 138: "main roads", 115: "main roads, Lubbock", 69: "local roads" }[v]}</span>`).join("") + "<small>kV means thousands of volts. A home outlet is 120 volts.</small>"
     : `<span>Texas average, ${usd(middle())}</span><span class="ramp" style="background:linear-gradient(90deg,${c(-w)},${c(0)},${c(w)})"></span><span class="ends"><b>$${w}+ cheaper</b><b>$${w}+ more</b></span>`;
   room();
 }
+const small = () => innerWidth <= 700;
 function room() {
   const l = $("#legend"), low = $(".say").getBoundingClientRect().bottom + 10;
-  l.className = "";
+  l.className = ""; if (small()) return;
   for (const c of ["wide", "bare"]) if (l.getBoundingClientRect().top < low) l.classList.add(c);
 }
 function ribbon() {
@@ -357,13 +358,13 @@ function ribbon() {
 }
 function show(d) { data = d; look(); if (mode === "price") legend(); group(); text(); draw(); ribbon(); }
 
-const fits = new ResizeObserver(room); fits.observe($(".say")); fits.observe($("#stage"));
+const fits = new ResizeObserver(room); fits.observe($(".say")); fits.observe($("#box"));
 let rest = null;
-const zoom = d3.zoom().on("zoom", e => { view = e.transform; $("#tip").hidden = true; $("#stage").classList.toggle("near", !!rest && (Math.abs(view.k / rest.k - 1) > .03 || Math.hypot(view.x - rest.x, view.y - rest.y) > 14)); stale = true; });
+const zoom = d3.zoom().filter(e => !e.button && (!e.ctrlKey || e.type === "wheel") && !(small() && e.touches?.length === 1 && !$("#stage").classList.contains("near"))).on("zoom", e => { view = e.transform; $("#tip").hidden = true; $("#stage").classList.toggle("near", !!rest && (Math.abs(view.k / rest.k - 1) > .03 || Math.hypot(view.x - rest.x, view.y - rest.y) > 14)); stale = true; });
 function free() {
-  const o = $("#stage").getBoundingClientRect(), box = [".name", "header nav", ".say", "#legend", ".views", ".zoom"].map(q => $(q).getBoundingClientRect()).map(r => [r.left - o.left - 8, r.top - o.top - 8, r.right - o.left + 8, r.bottom - o.top + 8]);
+  const o = $("#box").getBoundingClientRect(), box = [".name", "header nav", ".say", "#legend", ".views", ".zoom"].map(q => $(q).getBoundingClientRect()).map(r => [r.left - o.left - 8, r.top - o.top - 8, r.right - o.left + 8, r.bottom - o.top + 8]);
   const a = project([-106.6, 36.5]), b = project([-93.5, 25.8]), big = W >= 700;
-  const pts = net.lines.filter((l, n) => n % 12 === 0).map(l => [...l.p[0], 0, 0]).concat(EDGE.map(([lo, la, x, y]) => [...project([lo, la]), big ? x : x / 2, y]));
+  const pts = net.lines.filter((l, n) => n % 12 === 0).map(l => [...l.p[0], 0, 0]).concat(EDGE.map(([lo, la, x, y]) => [...project([lo, la]), big ? x : 0, big ? y : y / 2]));
   const most = Math.min((W - 16) / (b[0] - a[0]), (H - 24) / (b[1] - a[1])), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   let best = null;
   for (let k = most; k > most * .55; k *= .97) {
@@ -389,7 +390,7 @@ function go(f) {
   if (innerWidth <= 1040) scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });
 }
 function size() {
-  const s = $("#stage"), w = W, h = H; W = s.clientWidth; H = s.clientHeight;
+  const s = $("#box"), w = W, h = H; W = s.clientWidth; H = s.clientHeight;
   for (const c of [map, dots, tags]) { c.width = W * dpr(); c.height = H * dpr(); }
   room(); if (w !== W || h !== H) home();
   draw(); ribbon();

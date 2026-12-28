@@ -8,13 +8,17 @@
 <meta name="theme-color" content="#0f1b25">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main id="stage">
+  <div id="box">
   <canvas id="map" aria-hidden="true"></canvas>
   <canvas id="dots" aria-hidden="true"></canvas>
   <canvas id="tags" aria-hidden="true"></canvas>
+  <div class="zoom"><button id="heat" aria-label="Show temperatures" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="M7.900 11.300V4.600a2.100 2.100 0 0 1 4.200 0v6.700a3.700 3.700 0 1 1-4.200 0zM10 8v6"/></svg></button><button id="in" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button><button id="out" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button id="fit" aria-label="Show all of Texas"><svg viewBox="0 0 20 20"><path d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4"/></svg></button></div>
+  <div id="tip" role="status" hidden></div>
+  </div>
   <header>
     <a class="name" href="./"><svg viewBox="0 -2 48 24" aria-hidden="true"><path d="M2 10C6.500-4 12.500-4 17 10S27.500 24 32 10 41.500-4 46 10"/></svg><span>Howdy Texas<small>by Narasimha Royal</small></span></a>
     <nav><a href="about.html#words">How to read this</a><a href="about.html">Sources and accuracy</a></nav>
@@ -24,8 +28,6 @@
   <div class="views" role="group" aria-label="Color the map by">
     <button data-mode="source" aria-pressed="true">Power source</button><button data-mode="price" aria-pressed="false">Price</button><button data-mode="volts" aria-pressed="false">Line size</button>
   </div>
-  <div class="zoom"><button id="heat" aria-label="Show temperatures" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="M7.900 11.300V4.600a2.100 2.100 0 0 1 4.200 0v6.700a3.700 3.700 0 1 1-4.200 0zM10 8v6"/></svg></button><button id="in" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button><button id="out" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button id="fit" aria-label="Show all of Texas"><svg viewBox="0 0 20 20"><path d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4"/></svg></button></div>
-  <div id="tip" role="status" hidden></div>
 </main>
 <aside id="panel" aria-label="Readings">
   <section class="top"><div><b id="demand">–</b><span id="mwnote">MW in use</span></div><div><b id="hz">–</b><span id="hznote">Hz, target 60</span></div></section>
@@ -45,6 +47,6 @@
 </footer>
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson.min.js"></script>
-<script src="app.js?v=3" type="module"></script>
+<script src="app.js?v=4" type="module"></script>
 </body>
 </html>
