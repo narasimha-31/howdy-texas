@@ -71,6 +71,7 @@ th, td { padding: 9px 16px 7px 0; border-bottom: 1px solid var(--rule); vertical
 <tr><td>Lines that may fill up next</td><td>ERCOT hourly reliability plan</td><td>Hourly</td></tr>
 <tr><td>Power plants out of service</td><td>ERCOT generation outages</td><td>5 minutes</td></tr>
 <tr><td>Wind and solar by region</td><td>ERCOT hourly averages</td><td>Hourly</td></tr>
+<tr><td>Temperature</td><td>National Weather Service airport readings</td><td>About hourly</td></tr>
 </table></div>
 <p style="margin-top:16px">A line's cost is ERCOT's shadow price: what it would save, in dollars per MWh, if that line could carry one more megawatt. Most limits are about what the line would carry if another line failed, so the megawatts shown with them are often higher than what is on the line now.</p>
 </section>
@@ -101,13 +102,13 @@ th, td { padding: 9px 16px 7px 0; border-bottom: 1px solid var(--rule); vertical
 <section>
 <h2>What is missing</h2>
 <p>ERCOT keeps two lists for registered companies only: the live flow on each line, and the power lines that are out of service. So this map treats every line as switched on, and a line that is out for repairs still shows power.</p>
-<p>El Paso is on the western US grid. Most of the northern Panhandle, parts of East Texas and the Beaumont area are on the eastern US grid. ERCOT does not run those lines, so they are drawn in gray with no flow. The border between the grids was worked out from ERCOT's station list and the owners of the lines. Lines below 69 kV are left out. ERCOT names stations with short codes, and some have not been matched to a place yet. Those lines appear in the list but not on the map. About one plant in seven is placed at the center of its county.</p>
+<p>El Paso is on the western US grid. Most of the northern Panhandle, parts of East Texas and the Beaumont area are on the eastern US grid. ERCOT does not run those lines, so they are drawn in gray with no flow. The border between the grids was worked out from ERCOT's station list and the owners of the lines. Lines below 69 kV are left out. ERCOT names stations with short codes, and some have not been matched to a place yet. Those lines appear in the list but not on the map. About one plant in ten is placed at the center of its county.</p>
 </section>
 </div>
 <div class="two">
 <section>
 <h2>Map and other data</h2>
-<p>Lines and substations are © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, under the Open Database License. Plant locations are from the <a href="https://www.eia.gov/electricity/data/eia860m/">US Energy Information Administration</a>. Population and county borders are from the US Census Bureau. Live data is from <a href="https://www.ercot.com/gridmktinfo/dashboards">ERCOT</a>.</p>
+<p>Lines and substations are © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, under the Open Database License. Plant locations are from the <a href="https://www.eia.gov/electricity/data/eia860m/">US Energy Information Administration</a>. Population and county borders are from the US Census Bureau. Live data is from <a href="https://www.ercot.com/gridmktinfo/dashboards">ERCOT</a>. Temperatures are from the <a href="https://aviationweather.gov/data/api/">National Weather Service</a>, rounded to whole degrees.</p>
 <p>The colors of the land follow the real position of the sun over each county.</p>
 <p>The idea came from similar maps in Europe, including <a href="https://380kv.eu/">380kv.eu</a> and <a href="https://50hertsia.fi/">50hertsia.fi</a>. The data comes from ERCOT, but ERCOT did not make this site or approve it.</p>
 </section>
